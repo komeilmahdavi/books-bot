@@ -24,7 +24,12 @@ def get_soup(page_url):
     return BeautifulSoup(response.text,"html.parser")
 
 
-def get_books(soup):
+def get_books(base_url):
+
+    soup=get_soup(base_url)
+    if soup is None:
+        return None 
+    
     books=[]
     for book in soup.select("article.product_pod"):
 
