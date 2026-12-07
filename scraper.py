@@ -46,5 +46,36 @@ def get_books(base_url):
         })
     return books
 
+def get_book_details(book_url):
 
-print(get_soup("https://www.geeksforgeeks.org/python/exception-handling-of-python-requests-module/"))
+    soup=get_soup(book_url)
+    if soup is None:
+        return None
+    
+    product1 = soup.find("div", class_="product_main")
+
+    if product1 is None:
+        return None
+
+
+    name_tag = product1.find("h1")
+    book_name = name_tag.get_text(strip=True) if name_tag else None
+
+    price_tag=product1.find("p",class_="price_color")
+    book_price=price_tag.get_text(strip=True) if price_tag else None
+
+    availability_tag=product1.find("p", class_="instock")
+    availability=availability_tag.get_text(strip=True) if availability_tag else None
+
+    gallery=soup.find("div",class_="item")
+    image=gallery.find("img") if gallery else None
+    src = image.get("src") if image else None
+    image_url=urljoin(url,src) if src else None   
+
+    book_details={
+        "name": book_name,
+        "price": book_price,
+        "availability": availability,
+        "image_url": image_url
+    }
+    return book_details
