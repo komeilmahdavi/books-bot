@@ -2,9 +2,6 @@ import requests
 from bs4 import BeautifulSoup
 from urllib.parse import urljoin
 
-url="https://books.toscrape.com"
-
-
 def get_soup(page_url):
     
     headers={
@@ -38,7 +35,7 @@ def get_books(base_url):
         name = a["title"]
         link = a["href"]
 
-        full_link=urljoin(url,link)
+        full_link=urljoin(base_url,link)
 
         books.append({
             "name": name,
@@ -70,7 +67,7 @@ def get_book_details(book_url):
     gallery=soup.find("div",class_="item")
     image=gallery.find("img") if gallery else None
     src = image.get("src") if image else None
-    image_url=urljoin(url,src) if src else None   
+    image_url=urljoin(book_url,src) if src else None   
 
     book_details={
         "name": book_name,
