@@ -5,27 +5,24 @@ from urllib.parse import urljoin
 url="https://books.toscrape.com"
 
 
-headers={
+def get_soup(page_url):
+    
+    headers={
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
                   "(KHTML, like Gecko) Chrome/120.0 Safari/537.36"
-}
-try:
-    respons=requests.get(url,headers=headers,timeout=15)
-    respons.raise_for_status()
-except requests.exceptions.MissingSchema:
-    print("Error: URL must start with http:// or https://")
-    raise SystemExit
-except requests.exceptions.ConnectionError:
-    print("Error: could not connect. Check your internet or the URL.")
-    raise SystemExit
-except requests.exceptions.Timeout:
-    print("Error: the website took too long to respond.")
-    raise SystemExit
-except requests.exceptions.HTTPError as error:
-    print(f"Error: bad response from server ({error}).")
-    raise SystemExit
+}   
+    try :
+        response=requests.get(
+            page_url,
+            headers=headers,
+            timeout=15
+        )
+        response.raise_for_status()
+    except requests.exceptions.RequestException:
+        return None
 
-soup = BeautifulSoup(respons.text, "html.parser")
+    return BeautifulSoup(response.text,"html.parser")
+
 
 def get_books(soup):
     books=[]
@@ -44,6 +41,5 @@ def get_books(soup):
         })
     return books
 
-books=get_books(soup)
-for i in range(3):
-    print(books)
+
+print(get_soup("https://www.geeksforgeeks.org/python/exception-handling-of-python-requests-module/"))
