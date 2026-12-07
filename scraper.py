@@ -76,3 +76,13 @@ def get_book_details(book_url):
         "image_url": image_url
     }
     return book_details
+
+if __name__=="__main__":
+    print(get_book_details("https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html"))
+    print(get_book_details("htt:/oks.toscrape.com/catlogue/a-light-in-the-attic_000/index.html"))
+    print("="*40)
+    print(get_books("https://books.toscrape.com/"))
+    print(get_books("httsps://books.toscrape.codm/"))
+    print("="*40)
+    print(get_soup("https://books.toscrape.com/"))
+    print(get_soup("https://books.toscrape.com/lsm,d"))
