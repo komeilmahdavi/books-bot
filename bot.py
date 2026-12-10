@@ -1,14 +1,28 @@
 import os
-import telebot
+from telebot import TeleBot, types
 from dotenv import load_dotenv
+from scraper import get_books
 
 load_dotenv()
 bot_token=os.getenv("BOT_TOKEN")
 
-bot=telebot.TeleBot(bot_token)
+bot=TeleBot(bot_token)
 
 @bot.message_handler(commands=["start"])
 def start(message):
     bot.reply_to(message,"سلام خوش اومدی")
+
+@bot.message_handler(commands=["books"])
+def menu(message):
+    books=get_books("https://books.toscrape.com")
+    if books is None:
+        bot.reply_to(message,"سایت در دسترس نیست")
+
+    else:
+        markup=types.InlineKeyboardMarkup()
+        for index, book in enumerate(books):
+            button=types.InlineKeyboardButton(book["name"],callback_data=str(index))
+            markup.add(button)
+        bot.send_message(message.chat.id,"-----کتاب خود را انتخاب کنید-----",reply_markup=markup)        
 
 bot.infinity_polling()
