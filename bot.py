@@ -1,7 +1,7 @@
 import os
 from telebot import TeleBot, types
 from dotenv import load_dotenv
-from scraper import get_books
+from scraper import get_books , get_book_details
 
 load_dotenv()
 books=get_books("https://books.toscrape.com")
@@ -31,10 +31,15 @@ def menu(message):
 def handle_callback(call):
     book_index=int(call.data)
     bot.answer_callback_query(call.id)
+    url_book=books[book_index]["link"]
+    book_details=get_book_details(url_book)
+    if book_details is None:
+        bot.send_message(call.message.chat.id,"سایت در دسترس نیست")
+    else:
 
-    bot.send_message(
-            call.message.chat.id,
-            f"{books[book_index]["link"]}"
-        )       
+        bot.send_message(
+        call.message.chat.id,
+f"نام کتاب: {book_details['name']}\nقیمت کتاب: {book_details['price']}\nموجودی کتاب: {book_details['availability']}\nلینک تصویر کتاب: {book_details['image_url']}")
+        
 
 bot.infinity_polling()
