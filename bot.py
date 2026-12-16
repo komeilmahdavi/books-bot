@@ -4,10 +4,11 @@ from dotenv import load_dotenv
 from scraper import get_books , get_book_details
 
 load_dotenv()
-books=get_books("https://books.toscrape.com")
+
+BOOK_URL = "https://books.toscrape.com"
+books = None 
 
 bot_token=os.getenv("BOT_TOKEN")
-
 bot=TeleBot(bot_token)
 
 @bot.message_handler(commands=["start"])
@@ -16,7 +17,8 @@ def start(message):
 
 @bot.message_handler(commands=["books"])
 def menu(message):
-    
+    global books
+    books = get_books(BOOK_URL)
     if books is None:
         bot.reply_to(message,"سایت در دسترس نیست")
 
@@ -42,34 +44,38 @@ def handle_callback(call):
         return
 
     book = books[book_index]
-    if not isinstance(book, dict) or "link" not in book:
-        bot.send_message(call.message.chat.id, "این کتاب در لیست موجود نیست.")
-        return
 
     book_details = get_book_details(book["link"])
-    required_keys = ("name", "price", "availability", "image_url")
-    if not isinstance(book_details, dict):
-        bot.send_message(call.message.chat.id, "سایت در دسترس نیست")
+    if book_details is None :
+        bot.send_message(call.message.chat.id, "این کتاب در دسترس نیست.")
         return
-
-    if any(key not in book_details for key in required_keys):
-        bot.send_message(call.message.chat.id, "جزئیات این کتاب ناقص است.")
-        return
-
+    
     name = book_details["name"]
     price = book_details["price"]
     availability = book_details["availability"]
     image_url = book_details["image_url"]
 
-    bot.send_message(
+    if image_url is None:
+        bot.send_message(
         call.message.chat.id,
         (
             f"نام کتاب: {name}\n"
             f"قیمت کتاب: {price}\n"
             f"موجودی کتاب: {availability}\n"
-            f"لینک تصویر کتاب: {image_url}"
         ),
-    )
-        
+    )        
+    else:
+        bot.send_photo(
+            call.message.chat.id,
+            photo = image_url,
+            caption=(
+                f"📚 نام کتاب: {name}\n"
+                f"💰 قیمت کتاب: {price}\n"
+                f"📦 موجودی کتاب: {availability}"
+            )
+            
+        )
+            
 
 bot.infinity_polling()
+    
