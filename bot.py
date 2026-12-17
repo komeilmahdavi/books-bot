@@ -69,7 +69,7 @@ def handle_callback(call):
 
     book = books[book_index]
 
-    book_details = get_book_details(book["name"])
+    book_details = get_book_details(book["link"])
     if book_details is None :
         bot.send_message(call.message.chat.id, "این کتاب در دسترس نیست.")
         return
