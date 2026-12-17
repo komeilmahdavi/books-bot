@@ -1,15 +1,36 @@
 import os
+import sys
 from telebot import TeleBot, types
+from telebot.apihelper import ApiTelegramException
 from dotenv import load_dotenv
 from scraper import get_books , get_book_details
+from requests.exceptions import RequestException
 
 load_dotenv()
 
 BOOK_URL = "https://books.toscrape.com"
 books = None 
 
-bot_token=os.getenv("BOT_TOKEN")
-bot=TeleBot(bot_token)
+bot_token=os.getenv("BOT_TOKE")
+
+if bot_token is None:
+    print("Error: BOT_TOKEN is not set!")
+    sys.exit(1)
+
+try:
+    bot=TeleBot(bot_token)
+    bot.get_me()
+except ApiTelegramException as a :
+    if a.error_code == 401:
+        print("Error: Invalid bot token!")
+    else:
+        print(f"Telegram API Error: {a}")
+    sys.exit(1)
+except Exception as a:
+    print(f"Unexpected Error: {a}")
+    sys.exit(1)
+
+print("Bot connected successfully!")
 
 @bot.message_handler(commands=["start"])
 def start(message):
