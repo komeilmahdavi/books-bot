@@ -11,23 +11,26 @@ load_dotenv()
 BOOK_URL = "https://books.toscrape.com"
 books = None 
 
-bot_token=os.getenv("BOT_TOKE")
+bot_token=os.getenv("BOT_TOKEN")
 
-if bot_token is None:
+if not bot_token :
     print("Error: BOT_TOKEN is not set!")
     sys.exit(1)
 
 try:
     bot=TeleBot(bot_token)
     bot.get_me()
-except ApiTelegramException as a :
-    if a.error_code == 401:
+except ApiTelegramException as e:
+    if e.error_code == 401:
         print("Error: Invalid bot token!")
     else:
-        print(f"Telegram API Error: {a}")
+        print(f"Telegram API Error: {e}")
     sys.exit(1)
-except Exception as a:
-    print(f"Unexpected Error: {a}")
+except RequestException:
+    print("Error: Unable to connect to Telegram!")
+    sys.exit(1)
+except Exception as e:
+    print(f"Unexpected Error: {e}")
     sys.exit(1)
 
 print("Bot connected successfully!")
@@ -76,27 +79,22 @@ def handle_callback(call):
     availability = book_details["availability"]
     image_url = book_details["image_url"]
 
+    show_name= f'📚 نام کتاب: {name or "ناشناس"}'
+    show_price=f'💰 قیمت کتاب: {price or "ناشناس"}'
+    show_availability=f'📦 موجودی کتاب: {availability or "ناشناس"}'
+    text = f"{show_name}\n{show_price}\n{show_availability}" 
     if image_url is None:
-        bot.send_message(
-        call.message.chat.id,
-        (
-            f"نام کتاب: {name}\n"
-            f"قیمت کتاب: {price}\n"
-            f"موجودی کتاب: {availability}\n"
-        ),
-    )        
+        bot.send_message(call.message.chat.id,(text))        
     else:
-        bot.send_photo(
-            call.message.chat.id,
-            photo = image_url,
-            caption=(
-                f"📚 نام کتاب: {name}\n"
-                f"💰 قیمت کتاب: {price}\n"
-                f"📦 موجودی کتاب: {availability}"
+        try:
+            bot.send_photo(
+                call.message.chat.id,
+                photo = image_url,
+                caption=(text)  
             )
-            
-        )
-            
+        except ApiTelegramException as e:
+            print(f"Telegram API Error: {e}")   
+            bot.send_message(call.message.chat.id,(text)) 
 
 bot.infinity_polling()
     
